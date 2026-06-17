@@ -261,7 +261,7 @@ def run_market_scan_from_watchlist(max_workers=3):
                 print(f"[{completed}/{len(stocks_to_analyze)}] {result['name']} ({result['symbol']})", end="")
                 
                 if result['is_buy']:
-                    print(f" ✅ 发现信号！ ({result['date']})")
+                    print(f" ��� 发现信号！ ({result['date']})")
                     found_stocks.append(result)
                     # 立即绘图展示
                     if result['data'] is not None:
