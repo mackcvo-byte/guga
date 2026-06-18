@@ -1,16 +1,11 @@
 import pandas as pd
 import numpy as np
 import akshare as ak
-import matplotlib.pyplot as plt
 import time
 import os
 from datetime import datetime
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import pickle
-
-# ================= 设置中文显示 =================
-plt.rcParams['font.sans-serif'] = ['SimHei', 'Microsoft YaHei']
-plt.rcParams['axes.unicode_minus'] = False
 
 # ================= 配置 =================
 CACHE_DIR = "stock_cache"
@@ -148,45 +143,6 @@ def check_stock_strategy(symbol):
         print(f"  ✗ {symbol} 处理失败: {str(e)[:50]}")
         return False, None, None
 
-# ================= 可视化函数 =================
-def plot_signal(df, symbol, date):
-    """绘制选中股票的K线和MACD"""
-    df['date_str'] = df['date'].astype(str)
-    
-    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(12, 8), sharex=True)
-    
-    # 上图：K线与均线
-    ax1.plot(df['date_str'], df['close'], label='Close Price', color='black')
-    ax1.plot(df['date_str'], df['ma5'], label='MA5', linestyle='--', alpha=0.7)
-    ax1.plot(df['date_str'], df['ma20'], label='MA20', linestyle='--', alpha=0.7)
-    
-    # 标记买点
-    signal_point = df[df['date_str'] == str(date)]
-    if not signal_point.empty:
-        ax1.scatter(signal_point['date_str'], signal_point['close'], color='red', marker='^', s=150, label=f'Buy Signal ({date})', zorder=5)
-        ax1.annotate(f'Price: {signal_point["close"].values[0]:.2f}',
-                     xy=(str(date), signal_point['close'].values[0]),
-                     xytext=(10, 10), textcoords='offset points', fontsize=12, color='red', weight='bold')
-    
-    ax1.set_title(f'{symbol} - One Buy Signal Analysis')
-    ax1.legend()
-    ax1.grid(True, alpha=0.3)
-    
-    # 下图：MACD
-    colors = ['red' if val >= 0 else 'green' for val in df['macd']]
-    ax2.bar(df['date_str'], df['macd'], color=colors, alpha=0.6, label='MACD Histogram')
-    ax2.plot(df['date_str'], df['dif'], label='DIF', color='blue')
-    ax2.plot(df['date_str'], df['dea'], label='DEA', color='orange')
-    ax2.axhline(0, color='black', linewidth=0.5)
-    ax2.legend()
-    ax2.grid(True, alpha=0.3)
-    
-    plt.gca().xaxis.set_major_locator(plt.MultipleLocator(15))
-    plt.xticks(rotation=45)
-    
-    plt.tight_layout()
-    plt.show()
-
 # ================= 单个股票分析函数（用于多线程） =================
 def analyze_single_stock(symbol, name):
     """分析单个股票，返回结果"""
@@ -261,11 +217,8 @@ def run_market_scan_from_watchlist(max_workers=3):
                 print(f"[{completed}/{len(stocks_to_analyze)}] {result['name']} ({result['symbol']})", end="")
                 
                 if result['is_buy']:
-                    print(f" ��� 发现信号！ ({result['date']})")
+                    print(f" ✅ 发现信号！ ({result['date']})")
                     found_stocks.append(result)
-                    # 立即绘图展示
-                    if result['data'] is not None:
-                        plot_signal(result['data'], result['symbol'], result['date'])
                 else:
                     print(" ⏭️  无信号")
                     
